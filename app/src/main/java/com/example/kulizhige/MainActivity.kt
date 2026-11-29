@@ -16,19 +16,21 @@ class MainActivity : AppCompatActivity() {
         am.setStreamVolume(AudioManager.STREAM_MUSIC,
             am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0)
 
+        // 2. 强制打开网易云 App 并定位到这首歌
+        // 注意：这里改用了网易云底层的 "webview" 协议，并强制指定网易云的包名
         try {
-            // 2. 尝试使用网易云专属协议唤起 App (分享链接的 ID 是 bl8gwmbt)
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("orpheus://song/bl8gwmbt"))
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://music.163.com/song?id=1997152691"))
+            intent.setPackage("com.netease.cloudmusic") // 强制指定网易云App
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
         } catch (e: Exception) {
-            // 如果没装 App，兜底打开网页
-            val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://163cn.tv/bl8gwmbt"))
+            // 如果对方手机没装网易云，则直接打开网页版
+            val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://music.163.com/song?id=1997152691"))
             webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(webIntent)
         }
 
-        // 3. 延时尝试发送播放键
+        // 3. 延时3.5秒后尝试发送播放键
         window.decorView.postDelayed({
             (getSystemService(AUDIO_SERVICE) as AudioManager).apply {
                 dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
